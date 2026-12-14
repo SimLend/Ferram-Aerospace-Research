@@ -69,7 +69,6 @@ namespace FerramAerospaceResearch.FARGUI.FAREditorGUI.Simulation
         public ExportRange Pitch;
         public ExportRange Yaw;
         public ExportRange Roll;
-        public ExportRange? BrakeRudder; // null: the yaw input, as in flight
         public int Flaps;
         public bool Spoilers;
         public List<ExportSurface> Surfaces = new List<ExportSurface>();
@@ -77,12 +76,10 @@ namespace FerramAerospaceResearch.FARGUI.FAREditorGUI.Simulation
 
         public long RowCount => (long)(Altitude?.Count ?? 1) *
                                 Mach.Count * Alpha.Count * Beta.Count * Pitch.Count * Yaw.Count * Roll.Count *
-                                (BrakeRudder?.Count ?? 1) *
                                 (Surfaces.Count == 0 ? 1 : (long)Surfaces.Count * Deflection.Count);
 
         /// <summary>
-        /// The inputs of a row. The surface's deflection changes at every row, then the surface, the brake rudders, roll,
-        /// up to altitude.
+        /// The inputs of a row. The surface's deflection changes at every row, then the surface, roll, up to altitude.
         /// </summary>
         public ExportPoint Point(long row)
         {
@@ -96,8 +93,6 @@ namespace FerramAerospaceResearch.FARGUI.FAREditorGUI.Simulation
             }
 
             var input = new InstantConditionSimInput {flaps = Flaps, spoilers = Spoilers};
-            if (BrakeRudder.HasValue)
-                input.brakeRudderValue = TakeValue(BrakeRudder.Value, ref row);
             input.rollValue = TakeValue(Roll, ref row);
             input.yawValue = TakeValue(Yaw, ref row);
             input.pitchValue = TakeValue(Pitch, ref row);
@@ -127,9 +122,8 @@ namespace FerramAerospaceResearch.FARGUI.FAREditorGUI.Simulation
     /// </summary>
     internal class CoefficientExportSim
     {
-        internal const string Header = "altitude_m,mach,alpha_deg,beta_deg,pitch,yaw,roll,brake_rudder," +
-                                       "surface,deflection_deg,flaps,spoilers,CX,CY,CZ,CMX,CMY,CMZ," +
-                                       "Sref_m2,cref_m,bref_m,xCoM_m,yCoM_m,zCoM_m";
+        internal const string Header = "altitude_m,mach,alpha_deg,beta_deg,pitch,yaw,roll,surface,deflection_deg," +
+                                       "flaps,spoilers,CX,CY,CZ,CMX,CMY,CMZ,Sref_m2,cref_m,bref_m,xCoM_m,yCoM_m,zCoM_m";
 
         private const double SecondsPerFrame = 0.03;
 
@@ -287,7 +281,6 @@ namespace FerramAerospaceResearch.FARGUI.FAREditorGUI.Simulation
             {
                 point.Altitude,
                 input.machNumber, input.alpha, input.beta, input.pitchValue, input.yawValue, input.rollValue,
-                input.brakeRudderValue ?? input.yawValue,
                 point.Surface?.Number, point.Surface == null ? (double?)null : point.Deflection,
                 input.flaps, input.spoilers ? 1 : 0,
                 force.x, force.y, force.z, moment.x, moment.y, moment.z,

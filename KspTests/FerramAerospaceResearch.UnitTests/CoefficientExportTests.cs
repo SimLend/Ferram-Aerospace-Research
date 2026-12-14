@@ -73,26 +73,6 @@ namespace FerramAerospaceResearch.UnitTests
                 }
         }
 
-        /// <summary>Without a range of their own, the brake rudders take the yaw input: no value, and no more rows.</summary>
-        [Fact]
-        public void BrakeRuddersSweptApartFromYaw()
-        {
-            ExportGrid grid = Grid();
-            long points = grid.RowCount;
-            Assert.Null(grid.Point(0).Input.brakeRudderValue);
-
-            grid.BrakeRudder = new ExportRange(-1, 1, 5);
-            Assert.Equal(5 * points, grid.RowCount);
-            for (long i = 0; i < grid.RowCount; i++)
-            {
-                InstantConditionSimInput input = Point(grid, i);
-                Assert.Equal(-1 + 0.5 * (i % 5), input.brakeRudderValue.Value, 12);
-                grid.BrakeRudder = null;
-                Assert.Equal(Values(Point(grid, i / 5)), Values(input));
-                grid.BrakeRudder = new ExportRange(-1, 1, 5);
-            }
-        }
-
         /// <summary>With surfaces, every point once for each deflection of each surface, deflections fastest.</summary>
         [Fact]
         public void EachSurfaceDeflectedAloneAtEveryPoint()
@@ -192,25 +172,21 @@ namespace FerramAerospaceResearch.UnitTests
         public void RowMatchesTheHeaderInAnyCulture()
         {
             UnityRuntime.Require();   // Vector3d
-            var point = new ExportPoint
-            {
-                Input = new InstantConditionSimInput { machNumber = 0.5, pitchValue = -0.25, yawValue = 0.75, flaps = 3 }
-            };
+            var point = new ExportPoint { Input = new InstantConditionSimInput { machNumber = 0.5, pitchValue = -0.25, flaps = 3 } };
             var output = new InstantConditionSimOutput { Cd = 0.125, Cl = -0.75, Area = 10.5, MAC = 2, Span = 4 };
             CultureInfo before = CultureInfo.CurrentCulture;
             try
             {
                 CultureInfo.CurrentCulture = new CultureInfo("fr-FR");   // a decimal comma
                 string row = CoefficientExportSim.Row(point, output, new Vector3d(-1.5, 0, 0.5));
-                Assert.Equal(",0.5,0,0,-0.25,0.75,0,0.75,,,3,0,-0.125,0,0.75,0,0,0,10.5,2,4,-1.5,0,0.5", row);
+                Assert.Equal(",0.5,0,0,-0.25,0,0,,,3,0,-0.125,0,0.75,0,0,0,10.5,2,4,-1.5,0,0.5", row);
                 Assert.Equal(CoefficientExportSim.Header.Split(',').Length, row.Split(',').Length);
                 point.Surface = new ExportSurface { Number = 2 };
                 point.Deflection = -7.5;
                 point.Altitude = 2000;
-                point.Input.brakeRudderValue = -0.5;
                 string[] fields = CoefficientExportSim.Row(point, output, Vector3d.zero).Split(',');
                 Assert.Equal("2000", fields[0]);
-                Assert.Equal(new[] { "0.75", "0", "-0.5", "2", "-7.5", "3", "0" }, fields.Skip(5).Take(7));
+                Assert.Equal(new[] { "2", "-7.5", "3", "0" }, fields.Skip(7).Take(4));
             }
             finally
             {

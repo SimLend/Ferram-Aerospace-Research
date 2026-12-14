@@ -56,7 +56,6 @@ namespace FerramAerospaceResearch.FARGUI.FAREditorGUI.Simulation
         public double pitchValue;
         public double yawValue;
         public double rollValue;
-        public double? brakeRudderValue; // null: the yaw input, as in flight
         public int flaps;
         public bool spoilers;
 

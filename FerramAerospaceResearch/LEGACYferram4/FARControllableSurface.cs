@@ -1111,8 +1111,7 @@ namespace ferram4
             float yaw,
             float roll,
             int flap,
-            bool braking,
-            float? brakeRudderInput = null // the yaw input unless given, as in flight
+            bool braking
         )
         {
             if (!HighLogic.LoadedSceneIsEditor)
@@ -1160,7 +1159,7 @@ namespace ferram4
                 AoAdesiredControl += RollLocation * roll * rollaxis * 0.01;
             if (!brakeRudder.NearlyEqual(0))
                 AoAdesiredControl +=
-                    BrakeRudderLocation * Math.Max(0.0, BrakeRudderSide * (brakeRudderInput ?? yaw)) * brakeRudder * 0.01;
+                    BrakeRudderLocation * Math.Max(0.0, BrakeRudderSide * yaw) * brakeRudder * 0.01;
             AoAdesiredControl *= maxdeflect;
             if (!pitchaxisDueToAoA.NearlyEqual(0))
             {

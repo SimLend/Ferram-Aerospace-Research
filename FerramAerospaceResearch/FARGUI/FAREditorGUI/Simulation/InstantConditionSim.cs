@@ -284,8 +284,7 @@ namespace FerramAerospaceResearch.FARGUI.FAREditorGUI.Simulation
                                                               (float)input.yawValue,
                                                               (float)input.rollValue,
                                                               input.flaps,
-                                                              input.spoilers,
-                                                              (float?)input.brakeRudderValue);
+                                                              input.spoilers);
                 if (!Counts(w))
                     continue;
                 area += w.S;
