@@ -34,6 +34,7 @@ namespace FerramAerospaceResearch.FARGUI.FAREditorGUI
         private readonly RangeInput pitch = new RangeInput("FAREditorStaticPitchSetting", "-1", "1", "5", -1, 1);
         private readonly RangeInput yaw = new RangeInput("FAREditorStaticYawSetting", "0", "0", "1", -1, 1);
         private readonly RangeInput roll = new RangeInput("FAREditorStaticRollSetting", "0", "0", "1", -1, 1);
+        private readonly RangeInput brakeRudder = new RangeInput("FAREditorExportBrakeRudder", "-1", "1", "5", -1, 1);
         private readonly RangeInput deflection = new RangeInput("FAREditorExportDeflection", "-1", "1", "5", -1, 1);
 
         private readonly EditorSimManager simManager;
@@ -41,6 +42,7 @@ namespace FerramAerospaceResearch.FARGUI.FAREditorGUI
         private readonly GUIDropDown<CelestialBody> bodySettingDropdown;
 
         private bool spoilers;
+        private bool brakeRudderApart;
         private bool surfacesAlone;
         private readonly HashSet<uint> chosenSurfaces = new HashSet<uint>(); // their parts' persistent ids
         private Vector2 surfacesScroll;
@@ -89,6 +91,10 @@ namespace FerramAerospaceResearch.FARGUI.FAREditorGUI
                 pitch.Display();
                 yaw.Display();
                 roll.Display();
+                brakeRudderApart = GUILayout.Toggle(brakeRudderApart,
+                                                    Localizer.Format("FAREditorExportBrakeRudderApart"));
+                if (brakeRudderApart)
+                    brakeRudder.Display();
             }
 
             ExportButtonGUI(surfaces.Where(IsChosen).ToList());
@@ -243,6 +249,13 @@ namespace FerramAerospaceResearch.FARGUI.FAREditorGUI
                 grid.Pitch = grid.Yaw = grid.Roll = new ExportRange(0, 0, 1);
                 grid.Surfaces = chosen;
                 return deflection.TryRead(out grid.Deflection) && chosen.Count > 0;
+            }
+
+            if (brakeRudderApart)
+            {
+                if (!brakeRudder.TryRead(out ExportRange range))
+                    return false;
+                grid.BrakeRudder = range;
             }
 
             return pitch.TryRead(out grid.Pitch) &&
